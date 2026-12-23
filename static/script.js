@@ -23,7 +23,8 @@ async function load() {
     total += e.amount;
   }
 
-  document.getElementById("total").textContent = total.toFixed(2);
+  document.getElementById("total").textContent =
+    `${total.toFixed(2)} (${expenses.length} items 🎁)`;
 }
 
 // send a new expense to Python
