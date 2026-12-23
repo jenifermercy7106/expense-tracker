@@ -31,6 +31,11 @@ def add_expense():
     next_id += 1
     return jsonify(expense), 201
 
+@app.delete("/expenses/<int:expense_id>")
+def delete_expense(expense_id):
+    expenses[:] = [e for e in expenses if e["id"] != expense_id]
+    return "", 204
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

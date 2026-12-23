@@ -12,6 +12,13 @@ async function load() {
   for (const e of expenses) {
     const li = document.createElement("li");
     li.textContent = `${e.name} - ₹${e.amount.toFixed(2)} `;
+        const button = document.createElement("button");
+    button.textContent = "❌";
+    button.onclick = async () => {
+      await fetch(`/expenses/${e.id}`, { method: "DELETE" });
+      load();
+    };
+    li.appendChild(button);
     list.appendChild(li);
     total += e.amount;
   }
