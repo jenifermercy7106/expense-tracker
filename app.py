@@ -57,5 +57,14 @@ def delete_expense(expense_id):
     return "", 204
 
 
+@app.post("/reset")
+def reset_total():
+    expenses = read_expenses()
+    for e in expenses:
+        e["old"] = True  # still saved, but not counted on Home
+    save_expenses(expenses)
+    return "", 204
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

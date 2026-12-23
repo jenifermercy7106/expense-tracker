@@ -3,7 +3,7 @@ const money = (value) => `₹${value.toFixed(2)}`;
 const today = () => new Date().toLocaleDateString("en-CA"); // like 2026-12-23
 const nice = (day) => new Date(`${day}T00:00`).toLocaleDateString("en-IN", { dateStyle: "medium" });
 
-let view = "home"; // home, history or month
+let view = "home"; // home or history
 
 // make a piece of HTML with some text in it
 function make(tag, text, className = "") {
@@ -19,12 +19,8 @@ async function load() {
   expenses.sort((a, b) => b.date.localeCompare(a.date)); // newest first
 
   // choose which expenses to show
-  let shown = expenses;
+  let shown = expenses.filter((e) => !e.old); // Home skips reset ones
   let label = "Total spent";
-  if (view === "month") {
-    shown = expenses.filter((e) => e.date.startsWith(today().slice(0, 7)));
-    label = "Spent this month";
-  }
   if (view === "history") {
     const day = $("pick").value;
     shown = expenses.filter((e) => e.date === day);
@@ -84,6 +80,12 @@ $("form").addEventListener("submit", async (event) => {
   $("date").value = today();
   load();
 });
+
+$("reset").onclick = async () => {
+  if (!confirm("Start the total from zero? History will be kept.")) return;
+  await fetch("/reset", { method: "POST" });
+  load();
+};
 
 $("today").textContent = nice(today());
 $("date").value = today();
