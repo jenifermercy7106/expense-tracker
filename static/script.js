@@ -11,20 +11,28 @@ async function load() {
 
   for (const e of expenses) {
     const li = document.createElement("li");
-    li.textContent = `${e.name} - ₹${e.amount.toFixed(2)} `;
-        const button = document.createElement("button");
-    button.textContent = "❌";
+
+    const name = document.createElement("span");
+    name.textContent = e.name;
+
+    const amount = document.createElement("span");
+    amount.textContent = `₹${e.amount.toFixed(2)}`;
+
+    const button = document.createElement("button");
+    button.textContent = "Delete";
     button.onclick = async () => {
       await fetch(`/expenses/${e.id}`, { method: "DELETE" });
       load();
     };
-    li.appendChild(button);
+
+    li.append(name, amount, button);
     list.appendChild(li);
     total += e.amount;
   }
 
-  document.getElementById("total").textContent =
-    `${total.toFixed(2)} (${expenses.length} items 🎁)`;
+  document.getElementById("total").textContent = total.toFixed(2);
+  document.getElementById("count").textContent =
+    `${expenses.length} ${expenses.length === 1 ? "item" : "items"}`;
 }
 
 // send a new expense to Python

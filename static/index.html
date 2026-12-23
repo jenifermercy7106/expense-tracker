@@ -1,29 +1,52 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Christmas Expense Tracker</title>
+  <title>Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Newsreader:opsz,wght@6..72,300&display=swap" rel="stylesheet">
   <style>
-    body { font-family: "Comic Sans MS", cursive; background: #14532d; text-align: center; padding: 20px; }
-    main { background: #fffaf0; max-width: 420px; margin: auto; padding: 20px;
-           border: 8px dashed #c62828; border-radius: 24px; }
-    h1 { color: #c62828; }
-    input, button { font: inherit; padding: 8px; margin: 4px; border-radius: 12px; border: 2px solid #14532d; }
-    button { background: #c62828; color: white; border-color: #c62828; cursor: pointer; }
-    ul { list-style: "🎁 "; text-align: left; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F5EFE1; color: #222; font: 16px/1.6 Figtree, sans-serif; }
+    header { background: #790D16; color: #F5EFE1; padding: 32px 20px; }
+    header div, main { max-width: 680px; margin: auto; }
+    h1, h2 { font-family: Newsreader, Georgia, serif; font-weight: 300; margin: 0; }
+    h1 { font-size: 44px; line-height: 1.2; }
+    header p { margin: 4px 0 0; }
+    main { padding: 32px 20px; }
+    .summary { display: flex; justify-content: space-between; align-items: end;
+               background: #E5D3AF; padding: 20px 24px; border-radius: 8px; }
+    .summary strong { display: block; font: 300 40px Newsreader, Georgia, serif; }
+    form { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 36px; }
+    input, button { font: inherit; padding: 10px 14px; border-radius: 6px; border: 1px solid #AEC4D4; }
+    input { background: white; flex: 1; min-width: 150px; }
+    button { background: #790D16; border-color: #790D16; color: #F5EFE1; font-weight: 600; cursor: pointer; }
+    h2 { font-size: 28px; padding-bottom: 8px; border-bottom: 2px solid #AEC4D4; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #AEC4D4; }
+    li span:first-child { flex: 1; overflow-wrap: anywhere; }
+    li button { background: transparent; color: #790D16; padding: 4px 12px; font-size: 14px; }
   </style>
 </head>
 <body>
+  <header>
+    <div>
+      <h1>Expense Tracker</h1>
+      <p>Record your spending and see the total at a glance.</p>
+    </div>
+  </header>
   <main>
-    <h1>🎄Expense Tracker🎄</h1>
+    <section class="summary">
+      <div>Total spent<strong>₹<span id="total">0.00</span></strong></div>
+      <div id="count">0 items</div>
+    </section>
     <form id="form">
-      <input id="name" placeholder="What did you buy?" required>
-      <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (₹)" required>
-      <button>Add 🔔</button>
+      <input id="name" placeholder="Description" aria-label="Description" required>
+      <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (₹)" aria-label="Amount in rupees" required>
+      <button>Add expense</button>
     </form>
+    <h2>Expenses</h2>
     <ul id="list"></ul>
-    <h2>⛄ Total: ₹<span id="total">0.00</span></h2>
   </main>
   <script src="/static/script.js"></script>
 </body>
