@@ -81,7 +81,7 @@ $("form").addEventListener("submit", async (event) => {
   load();
 });
 
-$("reset").onclick = async () => {
+$("restart").onclick = async () => {
   if (!confirm("Start the total from zero? History will be kept.")) return;
   await fetch("/reset", { method: "POST" });
   load();
