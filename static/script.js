@@ -1,53 +1,91 @@
-const form = document.getElementById("form");
-const list = document.getElementById("list");
+const $ = (id) => document.getElementById(id);
+const money = (value) => `₹${value.toFixed(2)}`;
+const today = () => new Date().toLocaleDateString("en-CA"); // like 2026-12-23
+const nice = (day) => new Date(`${day}T00:00`).toLocaleDateString("en-IN", { dateStyle: "medium" });
 
-// get all expenses from Python and show them
+let view = "home"; // home, history or month
+
+// make a piece of HTML with some text in it
+function make(tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  element.className = className;
+  return element;
+}
+
 async function load() {
   const response = await fetch("/expenses");
   const expenses = await response.json();
+  expenses.sort((a, b) => b.date.localeCompare(a.date)); // newest first
 
-  list.innerHTML = "";
-  let total = 0;
+  // choose which expenses to show
+  let shown = expenses;
+  let label = "Total spent";
+  if (view === "month") {
+    shown = expenses.filter((e) => e.date.startsWith(today().slice(0, 7)));
+    label = "Spent this month";
+  }
+  if (view === "history") {
+    const day = $("pick").value;
+    shown = expenses.filter((e) => e.date === day);
+    label = `Spent on ${nice(day)}`;
+  }
 
-  for (const e of expenses) {
-    const li = document.createElement("li");
+  // one small button for each date that has expenses
+  $("dates").innerHTML = "";
+  for (const day of new Set(expenses.map((e) => e.date))) {
+    const button = make("button", nice(day), day === $("pick").value ? "active" : "");
+    button.onclick = () => {
+      $("pick").value = day;
+      load();
+    };
+    $("dates").appendChild(button);
+  }
 
-    const name = document.createElement("span");
-    name.textContent = e.name;
-
-    const amount = document.createElement("span");
-    amount.textContent = `₹${e.amount.toFixed(2)}`;
-
-    const button = document.createElement("button");
-    button.textContent = "Delete";
+  $("list").innerHTML = shown.length ? "" : "<p>No expenses to show.</p>";
+  for (const e of shown) {
+    const button = make("button", "Delete");
     button.onclick = async () => {
       await fetch(`/expenses/${e.id}`, { method: "DELETE" });
       load();
     };
-
-    li.append(name, amount, button);
-    list.appendChild(li);
-    total += e.amount;
+    const row = make("div", "", "row");
+    row.append(make("span", e.name), make("span", nice(e.date)), make("span", money(e.amount)), button);
+    $("list").appendChild(row);
   }
 
-  document.getElementById("total").textContent = total.toFixed(2);
-  document.getElementById("count").textContent =
-    `${expenses.length} ${expenses.length === 1 ? "item" : "items"}`;
+  $("label").textContent = label;
+  $("total").textContent = money(shown.reduce((sum, e) => sum + e.amount, 0));
+  $("count").textContent = `${shown.length} ${shown.length === 1 ? "item" : "items"}`;
 }
 
-// send a new expense to Python
-form.addEventListener("submit", async (event) => {
+// Home, History and This month buttons
+for (const tab of document.querySelectorAll("nav button")) {
+  tab.onclick = () => {
+    view = tab.dataset.view;
+    document.querySelector("nav .active").classList.remove("active");
+    tab.classList.add("active");
+    $("form").hidden = view !== "home";
+    $("history").hidden = view !== "history";
+    load();
+  };
+}
+
+$("pick").onchange = load;
+
+$("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   await fetch("/expenses", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: document.getElementById("name").value,
-      amount: document.getElementById("amount").value,
-    }),
+    body: JSON.stringify({ name: $("name").value, amount: $("amount").value, date: $("date").value }),
   });
-  form.reset();
+  $("form").reset();
+  $("date").value = today();
   load();
 });
 
+$("today").textContent = nice(today());
+$("date").value = today();
+$("pick").value = today();
 load();

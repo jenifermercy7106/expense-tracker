@@ -1,9 +1,25 @@
+import json
+import os
+from datetime import date
+
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-expenses = []  # kept in memory, so it empties when the app restarts
-next_id = 1
+DATA_FILE = "data/expenses.json"  # saved here so history survives restarts
+
+
+def read_expenses():
+    if not os.path.exists(DATA_FILE):
+        return []
+    with open(DATA_FILE) as file:
+        return json.load(file)
+
+
+def save_expenses(expenses):
+    os.makedirs("data", exist_ok=True)
+    with open(DATA_FILE, "w") as file:
+        json.dump(expenses, file)
 
 
 @app.get("/")
@@ -13,27 +29,31 @@ def home():
 
 @app.get("/expenses")
 def list_expenses():
-    return jsonify(expenses)
+    return jsonify(read_expenses())
 
 
 @app.post("/expenses")
 def add_expense():
-    global next_id
     data = request.get_json()
     name = data.get("name", "").strip()
     amount = float(data.get("amount") or 0)
+    day = data.get("date", "")
 
-    if not name or amount <= 0:
-        return jsonify(error="Enter a name and an amount above 0"), 400
+    if not name or amount <= 0 or not day:
+        return jsonify(error="Enter a description, amount and date"), 400
+    date.fromisoformat(day)  # stops invalid dates
 
-    expense = {"id": next_id, "name": name, "amount": amount}
+    expenses = read_expenses()
+    new_id = max((e["id"] for e in expenses), default=0) + 1
+    expense = {"id": new_id, "name": name, "amount": amount, "date": day}
     expenses.append(expense)
-    next_id += 1
+    save_expenses(expenses)
     return jsonify(expense), 201
+
 
 @app.delete("/expenses/<int:expense_id>")
 def delete_expense(expense_id):
-    expenses[:] = [e for e in expenses if e["id"] != expense_id]
+    save_expenses([e for e in read_expenses() if e["id"] != expense_id])
     return "", 204
 
 
